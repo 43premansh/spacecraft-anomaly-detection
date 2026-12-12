@@ -33,14 +33,19 @@ Full day-by-day roadmap (Claude Doc): https://claude.ai/artifact/7ujSCiRWjGkxyhL
 
 Daily routine alongside: 2 LeetCode 150, 2 SQL 50, 1 IndiaBix set. Sundays half days.
 
-## Current status (9 Dec 2026)
-- Done: repo scaffold on Desktop, venv (.venv) with numpy/pandas/sklearn/torch/jupyter, MPS available, first local commit.
-- Blocked/in progress:
-  - Data: original S3 link (telemanom) returns AccessDenied. Getting SMAP/MSL manually from Kaggle; need `data/train/*.npy`, `data/test/*.npy`, `data/labeled_anomalies.csv`. Remove stale `data/data.zip` if present.
-  - GitHub: remote not added yet (create public repo `spacecraft-anomaly-detection`, add origin, push; needs a personal access token or `gh auth login`).
-- Next today: run `python scripts/check_setup.py`; read Hundman et al. §1–3 and answer the 5 questions in `docs/notes/hundman2018.md`.
-- Dec 10: EDA (column 0 = telemetry, rest = command encodings — verify), plot 6 channels with anomaly windows shaded, write `rolling_zscore` in `src/baselines.py`.
-- Dec 11: `src/metrics.py` (event-wise P/R/F1 + point-adjust demo) with unit tests in `tests/`.
+## Current status (12 Dec 2026)
+- Done (Dec 9 tasks, finished Dec 12):
+  - Data in place from Kaggle `patrickfleith/nasa-anomaly-detection-dataset-smap-msl`: 82 train + 82 test `.npy`, `labeled_anomalies.csv` (SMAP 55 ch, 25 dims; MSL 27 ch, 55 dims). `check_setup.py` passes. Did NOT copy the zip's `2018-05-19_15.00.10/` folder (telemanom's own predictions/errors).
+  - GitHub: public repo github.com/43premansh/spacecraft-anomaly-detection, `main` tracks origin.
+  - Hundman §1–3 read; notes + explain-it check in `docs/notes/hundman2018.md`.
+- Behind schedule by ~3 days (Dec 10–11 tasks not started). Phase 1 still due Dec 13.
+- Open decisions: l_p = 1 (paper) vs 10 (telemanom code); index alignment of errors vs labels (errors start at l_s).
+- Known data quirk: `anomaly_sequences` are not sorted (e.g. P-1); sort when parsing.
+- Next (catch-up, Dec 12–13):
+  1. EDA notebook: verify column 0 = telemetry, rest = one-hot commands; plot 6 channels with anomaly windows shaded.
+  2. `src/metrics.py`: event-wise P/R/F1 (+ point-adjust demo) with unit tests in `tests/`. Do this before baselines: never cut.
+  3. `rolling_zscore` in `src/baselines.py`, scored on all 82 channels.
+  4. PCA-SVD + Isolation Forest, results table, README v0 (M1). If short on time, push PCA/IF to Dec 14 morning.
 
 ## Repo layout
 data/ (git-ignored) · notebooks/ · src/ (data.py loaders exist) · scripts/ (download_data.sh, check_setup.py) · results/ · docs/notes/ · tests/

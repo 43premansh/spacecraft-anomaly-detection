@@ -23,5 +23,14 @@
 
 **5. Nonparametric dynamic threshold.** Threshold eps = mean(e_s) + z * std(e_s) on the smoothed errors, with z chosen from a set of candidates. For each z, remove the errors above eps and measure how much the mean and std of the remaining errors drop. Choose z = argmax of (delta_mean/mean + delta_std/std) / (|e_a| + |E_seq|^2), where |e_a| is the number of anomalous points and |E_seq| the number of separate anomalous sequences. The numerator rewards cutting off real outliers; the denominator penalises flagging too much, especially many scattered events. It is nonparametric because it never assumes the errors follow a Gaussian or any distribution: it empirically finds the cut that best separates the extreme errors.
 
+## Explain-it check (Dec 12)
+1. **40 °C in limits, but should have dropped after heater-off.** Contextual anomaly. Rolling z-score and Isolation Forest look only at values (or value windows) without the command context, so both will likely miss it. PCA reconstruction only catches it if the command columns are included and the value/command combination is unusual.
+2. **Why smooth errors.** LSTMs mis-predict sudden but normal jumps, giving one-step error spikes. EWMA damps isolated spikes while a sustained deviation stays high. Without smoothing, every normal step change becomes a false positive.
+3. **Drop the denominator.** Then nothing penalises flagging more points. The lowest z (cut away the most) usually gives the biggest drop in mean and std, so the method turns greedy: many small, scattered false positives.
+4. **Pruning: big precision gain, small recall loss.** Real anomalies have a maximum error far above the noise floor, so they survive the percent-drop test. False positives are bumps barely above the threshold, close to the largest normal error, so they get pruned. Precision 48.9 → 87.5 %, recall 84.8 → 80.0 %.
+5. **Why 87.5 % precision is optimistic.** (a) They only scored 5-day windows that contain a known anomaly, which implicitly assumes one anomaly every 5 days; (b) channels with no anomaly were not processed at all, so their false positives are never counted. Also p and z were tuned on the same labelled data.
+
 ## Questions I still have
+- Predict 1 step (paper, l_p = 1) or 10 steps (telemanom code, CLAUDE.md)? Decide before Dec 17.
+- Alignment: errors start at index l_s of the test series; shift indices before comparing with `anomaly_sequences`.
 
